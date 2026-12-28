@@ -1,6 +1,6 @@
 // client/src/pages/login/Signup.jsx
 import React, { useState } from 'react';
-import axios from 'axios';
+import api from '../../utils/api';
 import './Signup.css';
 import { useNavigate } from 'react-router-dom';
 
@@ -13,11 +13,11 @@ const Signup = () => {
     e.preventDefault();
     setMessage('');
     try {
-      const res = await axios.post('/api/users/register', formData);
+      const res = await api.post('/users/register', formData);
       setMessage(res.data.message);
       setTimeout(() => navigate('/login'), 1000);
     } catch (err) {
-      setMessage(err.response?.data?.message || 'Signup failed');
+      setMessage(err.response?.data?.message || "Can't reach the server. Check that it's running, then try again.");
     }
   };
 

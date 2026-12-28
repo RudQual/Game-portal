@@ -1,6 +1,6 @@
 // client/src/pages/login/Login.jsx
 import React, { useState } from 'react';
-import axios from 'axios';
+import api from '../../utils/api';
 import { useNavigate } from 'react-router-dom';
 import './Login.css'; // Assuming you have some CSS for styling
 
@@ -18,7 +18,7 @@ const Login = ({ setLoggedInUser }) => {
     e.preventDefault();
 
     try {
-      const res = await axios.post('http://localhost:5000/api/users/login', formData);
+      const res = await api.post('/users/login', formData);
 
       // Store user & token
       localStorage.setItem('token', res.data.token);
@@ -28,7 +28,7 @@ const Login = ({ setLoggedInUser }) => {
       setMessage('Login successful!');
       navigate('/');
     } catch (err) {
-      setMessage(err.response?.data?.message || 'Login failed');
+      setMessage(err.response?.data?.message || "Can't reach the server. Check that it's running, then try again.");
     }
   };
 

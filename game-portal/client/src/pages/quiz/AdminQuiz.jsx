@@ -53,7 +53,7 @@ const AdminQuiz = () => {
       });
     } catch (error) {
       console.error('Failed to add question:', error);
-      setErrorMessage('Failed to add question');
+      setErrorMessage(error.response?.data?.message || 'Failed to add question');
     }
   };
 

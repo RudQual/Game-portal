@@ -5,6 +5,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
+    "dev:local": "node scripts/dev-local.js",
     "test": "node --test \"tests/*.test.js\""
   },
   "keywords": [],

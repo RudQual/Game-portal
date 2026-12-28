@@ -6,6 +6,7 @@ import Signup from './pages/login/Signup';
 import Home from './pages/home/Home';
 import AdminQuiz from './pages/quiz/AdminQuiz';
 import QuizPlay from './pages/quiz/QuizPlay';
+import GamePage from './pages/games/GamePage';
 
 function App() {
   const [loggedInUser, setLoggedInUser] = useState(null);
@@ -25,6 +26,7 @@ function App() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/admin/quiz" element={<AdminQuiz />} />
         <Route path="/quiz/play" element={<QuizPlay />} />
+        <Route path="/games/:id" element={<GamePage />} />
       </Routes>
     </Router>
   );
