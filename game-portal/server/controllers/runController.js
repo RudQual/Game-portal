@@ -14,7 +14,7 @@ const rankedGame = (id) => {
 
 /** The best game of every player, best first. */
 const bestRuns = (game) => [
-  { $match: { game, status: 'finished' } },
+  { $match: { game, status: 'finished', score: { $gt: 0 } } },
   { $sort: { score: -1, finishedAt: 1 } }, // the same score: who had it first
   { $group: { _id: '$user', score: { $first: '$score' }, moves: { $first: '$moves' }, finishedAt: { $first: '$finishedAt' } } },
   { $sort: { score: -1, finishedAt: 1 } }

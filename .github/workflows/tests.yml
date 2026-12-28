@@ -1,0 +1,30 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: game-portal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rules, bots and Robot Coder
+        run: npm test
+        working-directory: game-portal/shared
+      - name: Server
+        run: npm ci && npm test
+        working-directory: game-portal/server
+      - name: Client build
+        run: npm ci && npm run build
+        working-directory: game-portal/client

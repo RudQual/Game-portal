@@ -1,8 +1,13 @@
 # Game Portal
 
-Logic games you can play in 2D or 3D, plus a programming quiz scored on the server.
+Logic games you can play in 2D or 3D, with bots, a leaderboard that checks every score, and a robot you program yourself.
 
-- **Connect Four** and **4×4×4 Tic-Tac-Toe** for two players on one screen. Switch between 2D and 3D in the middle of a game.
+![2048 in 3D: tiles with a higher value are taller](docs/2048-3d.jpg)
+
+- **Connect Four** and **4×4×4 Tic-Tac-Toe**, against a friend or one of four bots.
+- **2048**, **Snake**, **Cube Snake** (six directions), **Minesweeper** and a **Maze** that shows how A* finds the way out.
+- **Robot Coder**: write small programs that steer a robot through nine levels.
+- Every game has a 2D and a 3D view. Switch in the middle of a game.
 - **Code Quiz** with a timer, hints, a streak bonus and a daily points limit. The answers never reach the browser.
 
 ## Run it
@@ -33,8 +38,37 @@ npm test              # run it in server/ and in shared/
 
 ```
 shared/games/   the rules, as pure functions with no drawing code
-client/         React + Vite. Board2D and Board3D (Three.js) draw the same game state
-server/         Express + MongoDB: accounts, quiz questions, quiz attempts
+shared/bots/    minimax with alpha-beta, and Monte Carlo tree search
+shared/robot/   Robot Coder: the language, the board and the levels
+client/         React + Vite. A 2D and a 3D view (Three.js) draw the same game state
+server/         Express + MongoDB: accounts, quiz, leaderboards
 ```
+
+### A leaderboard without made-up scores
+
+The browser never sends a score. The server picks the seed, which decides everything random in the game. At the end the browser sends its moves, for example `LLURD`. The server plays them again with the same rules and works out the score itself. It also refuses games that were played faster than possible.
+
+It can't tell a person from a program that plays well. Minesweeper has no leaderboard, because the seed gives the mines away.
+
+### Which bot is better?
+
+`npm run tournament` in `shared/` lets them play each other. Connect Four, 200 games per pair with sides swapped, and 4 random moves at the start so that the games differ:
+
+| | Won | Lost | Draw |
+|---|---|---|---|
+| MCTS (1,000 games) against MCTS (100 games) | 172 | 25 | 3 |
+| MCTS (100 games) against minimax (2 moves ahead) | 27 | 168 | 5 |
+| MCTS (1,000 games) against minimax (2 moves ahead) | 104 | 88 | 8 |
+| MCTS (1,000 games) against minimax (4 moves ahead) | 91 | 103 | 6 |
+
+More thinking helps MCTS a lot. The last two results are too close to say who is better. Minimax needs far less time for a move here: 0.2 ms, against 7 ms.
+
+### Robot Coder
+
+![A program of five commands that gets out of any of the three mazes](docs/robot-coder.jpg)
+
+The text becomes lines, the lines become a tree, and an interpreter walks through the tree. It's a generator that stops after every step, so the page can show each one, and an endless loop can't freeze it. Levels with several maps need one program that solves all of them.
+
+### The board games
 
 Both board games run on one set of rules, `shared/games/lineGame.js`, with different settings. The tests play 4,000 random games and compare its win check with a second one written in a different way.
