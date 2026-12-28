@@ -4,9 +4,15 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { JWT_SECRET } = require('../config/env');
 
+// Only plain text is accepted. An object such as { "$ne": null } would be run as a database query.
+const isText = (value) => typeof value === 'string' && value.trim() !== '';
+
 // REGISTER USER
 const registerUser = async (req, res) => {
   const { username, email, password } = req.body;
+  if (!isText(username) || !isText(email) || !isText(password)) {
+    return res.status(400).json({ message: 'Username, email and password are required' });
+  }
 
   try {
     const existingEmail = await User.findOne({ email });
@@ -34,6 +40,9 @@ const registerUser = async (req, res) => {
 // LOGIN USER
 const loginUser = async (req, res) => {
   const { email, password } = req.body;
+  if (!isText(email) || !isText(password)) {
+    return res.status(400).json({ message: 'Email and password are required' });
+  }
 
   try {
     const user = await User.findOne({ email });

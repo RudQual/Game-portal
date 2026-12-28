@@ -9,8 +9,8 @@ const {
 } = require('../controllers/quizController');
 const { requireAuth, requireAdmin } = require('../middleware/auth');
 
-// GET all questions (any logged-in player)
-router.get('/', requireAuth, getAllQuestions);
+// GET all questions with their answers (admin only; players use /api/quiz/attempts)
+router.get('/', requireAuth, requireAdmin, getAllQuestions);
 
 // POST new question (admin only)
 router.post('/', requireAuth, requireAdmin, addQuestion);

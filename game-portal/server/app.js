@@ -4,14 +4,16 @@ const express = require('express');
 const cors = require('cors');
 const userRoutes = require('./routes/userRoutes');
 const quizRoutes = require('./routes/quizRoutes');
+const attemptRoutes = require('./routes/attemptRoutes');
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-app.use('/api/users', userRoutes);   // login, signup, profile
-app.use('/api/quiz', quizRoutes);    // quiz questions
+app.use('/api/users', userRoutes);             // login, signup, profile
+app.use('/api/quiz/attempts', attemptRoutes);  // playing the quiz
+app.use('/api/quiz', quizRoutes);              // managing questions (admin)
 
 app.get('/', (req, res) => {
   res.send('Game Portal Backend is running');

@@ -59,13 +59,7 @@ describe('requireAuth: who are you?', () => {
     assert.equal(res.status, 401);
   });
 
-  test('valid token: the request goes through', async () => {
-    const res = await request(app).get('/api/quiz').set('Authorization', bearer(playerToken));
-    assert.equal(res.status, 200);
-    assert.equal(res.body.length, 1);
-  });
-
-  test('profile uses the id from the token', async () => {
+  test('valid token: the request goes through, and the profile uses its id', async () => {
     const res = await request(app).get('/api/users/profile').set('Authorization', bearer(playerToken));
     assert.equal(res.status, 200);
     assert.equal(res.body.username, 'rudra');
@@ -73,6 +67,13 @@ describe('requireAuth: who are you?', () => {
 });
 
 describe('requireAdmin: are you allowed?', () => {
+  test('only an admin can list questions, because the list includes the answers', async () => {
+    const player = await request(app).get('/api/quiz').set('Authorization', bearer(playerToken));
+    const admin = await request(app).get('/api/quiz').set('Authorization', bearer(adminToken));
+    assert.deepEqual([player.status, admin.status], [403, 200]);
+    assert.equal(admin.body[0].correctAnswer, '4');
+  });
+
   test('a visitor cannot add, edit or delete questions', async () => {
     const add = await request(app).post('/api/quiz').send(NEW_QUESTION);
     const edit = await request(app).put(`/api/quiz/${ID}`).send(NEW_QUESTION);
