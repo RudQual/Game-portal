@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import { Link, useNavigate } from 'react-router-dom';
+import { games } from '@shared/games/index.js';
+import api from '../../utils/api';
 import './Home.css';
 
 const Home = () => {
@@ -8,27 +9,20 @@ const Home = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (!token) return;
+    if (!localStorage.getItem('token')) return;
 
-    const fetchUser = async () => {
-      try {
-        const res = await axios.get('/api/users/profile', {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        setUser(res.data);
-      } catch (err) {
-        console.error('Error fetching user profile', err);
-      }
-    };
-
-    fetchUser();
+    api.get('/users/profile')
+      .then((res) => setUser(res.data))
+      .catch((err) => {
+        // An expired login is useless, so forget it. Keep it if the server is just unreachable.
+        if (err.response?.status === 401) localStorage.removeItem('token');
+      });
   }, []);
 
   const handleLogout = () => {
     localStorage.removeItem('token');
+    localStorage.removeItem('user');
     setUser(null);
-    navigate('/');
   };
 
   return (
@@ -42,6 +36,7 @@ const Home = () => {
                 Welcome, {user.username}
                 {user.isAdmin && <span className="admin-tag">Admin</span>}
               </span>
+              {user.isAdmin && <button onClick={() => navigate('/admin/quiz')}>Manage quiz</button>}
               <button className="logout-btn" onClick={handleLogout}>Logout</button>
             </>
           ) : (
@@ -53,18 +48,27 @@ const Home = () => {
         </div>
       </header>
 
-      <div className="home-content">
-        <h1>Welcome to the Coding Game Portal</h1>
-
-        {user && (
-          <div className="button-group">
-            <button onClick={() => navigate('/quiz/play')}>Play Quiz</button>
-            {user.isAdmin && (
-              <button onClick={() => navigate('/admin/quiz')}>Admin Panel</button>
-            )}
-          </div>
-        )}
-      </div>
+      <main className="home-content">
+        <h1>Pick a game</h1>
+        <ul className="game-list">
+          {games.map((game) => (
+            <li key={game.id}>
+              <Link to={`/games/${game.id}`} className="game-card">
+                <h2>{game.name}</h2>
+                <p>{game.description}</p>
+                <span className="game-card-note">2 players, 2D or 3D</span>
+              </Link>
+            </li>
+          ))}
+          <li>
+            <Link to={user ? '/quiz/play' : '/login'} className="game-card">
+              <h2>Code Quiz</h2>
+              <p>Programming questions with a timer. Three in a row earns a bonus.</p>
+              <span className="game-card-note">{user ? 'Up to 50 points a day' : 'Log in to play'}</span>
+            </Link>
+          </li>
+        </ul>
+      </main>
     </div>
   );
 };

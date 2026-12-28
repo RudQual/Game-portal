@@ -7,17 +7,18 @@ const {
   updateQuestion,
   deleteQuestion,
 } = require('../controllers/quizController');
+const { requireAuth, requireAdmin } = require('../middleware/auth');
 
-// GET all questions (admin or game fetch)
-router.get('/', getAllQuestions);
+// GET all questions with their answers (admin only; players use /api/quiz/attempts)
+router.get('/', requireAuth, requireAdmin, getAllQuestions);
 
 // POST new question (admin only)
-router.post('/', addQuestion);
+router.post('/', requireAuth, requireAdmin, addQuestion);
 
-// PUT update question
-router.put('/:id', updateQuestion);
+// PUT update question (admin only)
+router.put('/:id', requireAuth, requireAdmin, updateQuestion);
 
-// DELETE question
-router.delete('/:id', deleteQuestion);
+// DELETE question (admin only)
+router.delete('/:id', requireAuth, requireAdmin, deleteQuestion);
 
 module.exports = router;

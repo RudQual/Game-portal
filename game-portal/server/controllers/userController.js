@@ -2,10 +2,17 @@
 const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { JWT_SECRET } = require('../config/env');
+
+// Only plain text is accepted. An object such as { "$ne": null } would be run as a database query.
+const isText = (value) => typeof value === 'string' && value.trim() !== '';
 
 // REGISTER USER
 const registerUser = async (req, res) => {
   const { username, email, password } = req.body;
+  if (!isText(username) || !isText(email) || !isText(password)) {
+    return res.status(400).json({ message: 'Username, email and password are required' });
+  }
 
   try {
     const existingEmail = await User.findOne({ email });
@@ -33,6 +40,9 @@ const registerUser = async (req, res) => {
 // LOGIN USER
 const loginUser = async (req, res) => {
   const { email, password } = req.body;
+  if (!isText(email) || !isText(password)) {
+    return res.status(400).json({ message: 'Email and password are required' });
+  }
 
   try {
     const user = await User.findOne({ email });
@@ -47,7 +57,7 @@ const loginUser = async (req, res) => {
 
     const token = jwt.sign(
       { id: user._id, isAdmin: user.isAdmin },
-      'your_jwt_secret_key', // Replace with env var in production
+      JWT_SECRET,
       { expiresIn: '1d' }
     );
 
@@ -65,17 +75,10 @@ const loginUser = async (req, res) => {
   }
 };
 
-// GET USER PROFILE (optional)
+// GET USER PROFILE (requireAuth has already checked the token and set req.user)
 const getUserProfile = async (req, res) => {
   try {
-    const token = req.headers.authorization?.split(' ')[1];
-
-    if (!token) {
-      return res.status(401).json({ message: 'Unauthorized: No token' });
-    }
-
-    const decoded = jwt.verify(token, 'your_jwt_secret_key');
-    const user = await User.findById(decoded.id);
+    const user = await User.findById(req.user.id);
 
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
@@ -86,7 +89,7 @@ const getUserProfile = async (req, res) => {
       isAdmin: user.isAdmin
     });
   } catch (err) {
-    res.status(401).json({ message: 'Invalid or expired token' });
+    res.status(500).json({ message: 'Server error while loading profile' });
   }
 };
 

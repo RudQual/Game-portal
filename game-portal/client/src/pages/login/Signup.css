@@ -1,5 +1,10 @@
+.signup-container,
+.signup-container input {
+  box-sizing: border-box; /* padding counts as part of the width */
+}
+
 .signup-container {
-  width: 350px;
+  width: min(410px, calc(100% - 32px));
   margin: 80px auto;
   padding: 30px;
   background: #ffffff;
