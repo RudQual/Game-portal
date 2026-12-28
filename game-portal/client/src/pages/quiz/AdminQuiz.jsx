@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../../utils/api';
 import './AdminQuiz.css';
 import { useNavigate } from 'react-router-dom';
 
@@ -21,7 +21,7 @@ const AdminQuiz = () => {
 
   const fetchQuestions = async () => {
     try {
-      const res = await axios.get('/api/quiz');
+      const res = await api.get('/quiz');
       setQuestions(res.data);
     } catch (error) {
       console.error('Failed to fetch questions:', error);
@@ -42,7 +42,7 @@ const AdminQuiz = () => {
     e.preventDefault();
     setErrorMessage('');
     try {
-      await axios.post('/api/quiz', formData);
+      await api.post('/quiz', formData);
       fetchQuestions();
       setFormData({
         question: '',
@@ -59,7 +59,7 @@ const AdminQuiz = () => {
 
   const handleDelete = async (id) => {
     try {
-      await axios.delete(`/api/quiz/${id}`);
+      await api.delete(`/quiz/${id}`);
       fetchQuestions();
     } catch (error) {
       console.error('Failed to delete question:', error);
