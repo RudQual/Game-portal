@@ -71,6 +71,13 @@ const Home = () => {
             </li>
           ))}
           <li>
+            <Link to="/robot" className="game-card">
+              <h2>Robot Coder</h2>
+              <p>Write small programs that steer a robot. The last one gets out of any maze.</p>
+              <span className="game-card-note">1 player, 9 levels</span>
+            </Link>
+          </li>
+          <li>
             <Link to={user ? '/quiz/play' : '/login'} className="game-card">
               <h2>Code Quiz</h2>
               <p>Programming questions with a timer. Three in a row earns a bonus.</p>

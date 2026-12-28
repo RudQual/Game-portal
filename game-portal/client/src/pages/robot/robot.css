@@ -1,0 +1,124 @@
+.robot-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0;
+}
+
+.robot-levels button,
+.robot-run {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #b8c2cc;
+  border-radius: 6px;
+  background: white;
+  color: #1f2b38;
+  font: inherit;
+  cursor: pointer;
+}
+
+.robot-levels button[aria-current='true'] {
+  background: #1f2b38;
+  color: white;
+}
+
+.robot-page .robot-run {
+  border-color: #1a6a8e;
+  background: #1a6a8e;
+  color: white;
+}
+
+.robot-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 24px;
+}
+
+.robot-task {
+  margin: 0 0 12px;
+  min-height: 3em;
+}
+
+.robot-editor {
+  display: flex;
+  height: 300px;
+  border: 1px solid #b8c2cc;
+  border-radius: 8px;
+  background: white;
+  overflow: hidden;
+  font: 15px/1.5 Consolas, 'Courier New', monospace;
+}
+
+.robot-lines {
+  flex: 0 0 38px;
+  padding: 10px 0 30px;
+  overflow: hidden;
+  background: #eef1f4;
+  color: #6b7884;
+  text-align: center;
+}
+
+.robot-lines .now {
+  background: #f5c518;
+  color: #1f2b38;
+}
+
+.robot-lines .wrong {
+  background: #e5484d;
+  color: white;
+}
+
+.robot-editor textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  color: #1f2b38;
+  font: inherit;
+  white-space: pre;
+  resize: none;
+}
+
+.robot-editor:focus-within {
+  outline: 3px solid #1a6a8e;
+  outline-offset: 1px;
+}
+
+.robot-editor textarea:focus {
+  outline: none;
+}
+
+.robot-message {
+  min-height: 1.5em;
+  color: #a3262a;
+  font-weight: 600;
+}
+
+.robot-message.good {
+  color: #1e7340;
+}
+
+.robot-page details {
+  margin-top: 16px;
+}
+
+.robot-page summary {
+  cursor: pointer;
+}
+
+.robot-page pre {
+  overflow-x: auto;
+  padding: 12px;
+  border-radius: 8px;
+  background: #eef1f4;
+}
+
+.robot-page .board-3d {
+  height: 420px;
+}
+
+.solo-robot .solo-cell {
+  background: #f3f6f8;
+  font-size: 20px;
+}
