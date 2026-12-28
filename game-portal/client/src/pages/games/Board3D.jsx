@@ -1,35 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { BoxGeometry, Path, Shape } from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import Controls from './Controls';
 
 const COLORS = ['#e5484d', '#f5c518'];
 const LAYER_GAP = 1.6;       // extra room between layers, so the inside of the cube stays visible
 const CLICK_TOLERANCE = 6;   // a pointer that moved further than this was turning the board
-
-/** Turning and zooming with the mouse or a finger. */
-const Controls = () => {
-  const { camera, gl, size } = useThree();
-  const controls = useRef(null);
-
-  // On a tall, narrow screen (a phone) step back until the whole board fits
-  const narrow = size.width > 0 ? Math.max(1, size.height / size.width / 0.95) : 1;
-  useEffect(() => {
-    camera.position.multiplyScalar(narrow);
-    return () => { camera.position.divideScalar(narrow); };
-  }, [camera, narrow]);
-
-  useEffect(() => {
-    controls.current = new OrbitControls(camera, gl.domElement);
-    controls.current.enableDamping = true;
-    controls.current.enablePan = false;
-    controls.current.minDistance = 5;
-    controls.current.maxDistance = 30;
-    return () => controls.current.dispose();
-  }, [camera, gl]);
-  useFrame(() => controls.current?.update());
-  return null;
-};
 
 /** One played piece. With `dropFrom` set, it falls into place. */
 const Piece = ({ position, dropFrom, player, highlight, flat }) => {

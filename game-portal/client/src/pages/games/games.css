@@ -44,6 +44,31 @@
   border-radius: 50%;
 }
 
+.game-opponent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: -6px 0 20px;
+}
+
+.game-opponent p {
+  flex: 1 1 260px;
+  margin: 0;
+  color: #55636f;
+}
+
+.game-page select {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid #b8c2cc;
+  border-radius: 6px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+
+.game-opponent button,
 .game-bar button {
   min-height: 40px;
   padding: 0 16px;
@@ -56,6 +81,7 @@
   cursor: pointer;
 }
 
+.game-opponent button:hover,
 .game-bar button:hover:not(:disabled) {
   border-color: #1a6a8e;
 }

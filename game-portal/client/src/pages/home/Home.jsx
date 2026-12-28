@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { games } from '@shared/games/index.js';
+import { soloGames } from '@shared/games/solo/index.js';
 import api from '../../utils/api';
 import './Home.css';
 
@@ -56,7 +57,16 @@ const Home = () => {
               <Link to={`/games/${game.id}`} className="game-card">
                 <h2>{game.name}</h2>
                 <p>{game.description}</p>
-                <span className="game-card-note">2 players, 2D or 3D</span>
+                <span className="game-card-note">2 players or a bot, 2D or 3D</span>
+              </Link>
+            </li>
+          ))}
+          {soloGames.map((game) => (
+            <li key={game.id}>
+              <Link to={`/games/${game.id}`} className="game-card">
+                <h2>{game.name}</h2>
+                <p>{game.description}</p>
+                <span className="game-card-note">1 player, 2D or 3D{game.ranked && ', leaderboard'}</span>
               </Link>
             </li>
           ))}
