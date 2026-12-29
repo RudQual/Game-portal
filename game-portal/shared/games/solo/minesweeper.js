@@ -58,6 +58,7 @@ export const minesweeper = {
   size: [WIDTH, HEIGHT, 1],
   // Not on the leaderboard: the seed gives the mines away, and the browser has to know the seed
   ranked: false,
+  flags: true,
 
   newGame: (seed) => ({ seed: seed >>> 0, mines: null, open: [], flags: [], exploded: null }),
 

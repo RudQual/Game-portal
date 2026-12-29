@@ -3,6 +3,7 @@ import { lookOf } from './looks';
 
 /** For screen readers, which can't see colors. */
 const nameOf = ({ kind, text }) => {
+  if (kind === 'lamp-on' || kind === 'lamp-off') return `lamp ${kind === 'lamp-on' ? 'on' : 'off'}${text ? ', part of the solution' : ''}`;
   if (kind === 'closed') return text ? 'flag' : 'closed';
   if (kind === 'mine' || kind === 'exploded') return 'mine';
   return text ? `${text} mines around it` : 'empty';

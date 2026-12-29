@@ -57,6 +57,16 @@ button.solo-cell {
   cursor: pointer;
 }
 
+.solo-lights-out {
+  gap: 8px;
+  width: min(400px, calc(100vw - 32px));
+  padding: 8px;
+}
+
+.solo-lights-out .solo-cell {
+  border-radius: 8px;
+}
+
 .solo-maze .solo-cell {
   border-radius: 0;
   background: #f3f6f8;

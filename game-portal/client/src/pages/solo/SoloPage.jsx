@@ -144,13 +144,13 @@ const SoloPage = ({ game }) => {
             <button key={option} aria-pressed={view === option} onClick={() => setView(option)}>{option.toUpperCase()}</button>
           ))}
         </div>
-        {game.hint && <button onClick={() => setHint(hint ? null : game.hint(state))} disabled={over}>{hint ? 'Hide path' : 'Show path'}</button>}
-        {game.moveAt && <button aria-pressed={flagging} onClick={() => setFlagging(!flagging)}>⚑ Flag{flagging ? 'ging' : ''}</button>}
+        {game.hint && <button onClick={() => setHint(hint ? null : game.hint(state))} disabled={over}>{hint ? 'Hide' : 'Show'} {game.hintName}</button>}
+        {game.flags && <button aria-pressed={flagging} onClick={() => setFlagging(!flagging)}>⚑ Flag{flagging ? 'ging' : ''}</button>}
         {game.speed && running && !over && <button onClick={() => setRunning(false)}>Pause</button>}
         <button onClick={newGame}>New game</button>
       </div>
 
-      {hint && <p className="solo-note">{hint.text} Blue: looked at. Yellow: the path.</p>}
+      {hint && <p className="solo-note">{hint.text}</p>}
       {saved && (
         <p className="solo-note" role="status">
           {saved.error ? `This score wasn't saved: ${saved.error}.`

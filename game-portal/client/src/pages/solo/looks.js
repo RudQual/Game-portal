@@ -7,6 +7,7 @@ const LOOKS = {
   closed: ['#8fa6ba', '#7a1414'], mine: ['#5b6673', '#ffffff'], exploded: ['#e5484d', '#ffffff'],
   'count-0': ['#e7ecf0'], 'count-1': ['#e7ecf0', '#1c5fa8'], 'count-2': ['#e7ecf0', '#1e7340'], 'count-3': ['#e7ecf0', '#b3261e'], 'count-4': ['#e7ecf0', '#4b2a86'],
   'count-5': ['#e7ecf0', '#7a2e0e'], 'count-6': ['#e7ecf0', '#0f6a70'], 'count-7': ['#e7ecf0', '#1f2b38'], 'count-8': ['#e7ecf0', '#55636f'],
+  'lamp-on': ['#ffd84d', '#7a1414'], 'lamp-off': ['#33475b', '#ffffff'],
   robot: ['#1a6a8e', '#ffffff'], star: ['#f5c518', '#5a4300'],
   wall: ['#33475b'], seen: ['#c8dccd'], path: ['#f5c518'], looked: ['#c3d5ea'], exit: ['#d9482b']
 };

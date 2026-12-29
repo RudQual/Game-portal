@@ -91,6 +91,7 @@ export const maze = {
   size: [SIZE, SIZE, 1],
   moves: { L: 'left', R: 'right', U: 'up', D: 'down' },
   ranked: false,
+  hintName: 'path',
 
   newGame: (seed) => {
     const walls = buildMaze(seed >>> 0);
@@ -126,7 +127,7 @@ export const maze = {
     const star = findPath(state.walls, from, EXIT);
     return {
       looked: star.looked, path: star.path,
-      text: `${star.path.length - 1} steps to the exit. A* looked at ${star.looked.length} cells to find that, breadth-first search needs ${breadthFirst(state.walls, from, EXIT).looked.length}.`
+      text: `${star.path.length - 1} steps to the exit. A* looked at ${star.looked.length} cells to find that, breadth-first search needs ${breadthFirst(state.walls, from, EXIT).looked.length}. Blue: looked at. Yellow: the path.`
     };
   },
 

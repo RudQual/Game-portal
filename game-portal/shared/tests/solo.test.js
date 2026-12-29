@@ -4,6 +4,7 @@ import { soloGames, replay, snake, cubeSnake } from '../games/solo/index.js';
 import { twenty48, slide } from '../games/solo/twenty48.js';
 import { minesweeper } from '../games/solo/minesweeper.js';
 import { maze, buildMaze, findPath, breadthFirst } from '../games/solo/maze.js';
+import { lightsOut, solve } from '../games/solo/lightsOut.js';
 import { randomFrom, pick, shuffle } from '../random.js';
 
 /** Plays random moves until the end, or 400 moves. Returns every state. */
@@ -191,5 +192,48 @@ describe('Maze', () => {
     const { path } = maze.hint(state);
     path.slice(1).forEach((cell, i) => { state = maze.applyMove(state, { 1: 'R', [-1]: 'L', 21: 'D', [-21]: 'U' }[cell - path[i]]); });
     assert.deepEqual(maze.result(state), { over: true, won: true, score: 100 });
+  });
+});
+
+describe('Lights Out', () => {
+  const play = (state, cells) => cells.reduce((s, cell) => lightsOut.applyMove(s, `p${cell}`), state);
+
+  test('the solution turns every lamp off, in any order, and scores 100', () => {
+    for (let seed = 0; seed < 200; seed++) {
+      const state = lightsOut.newGame(seed);
+      const cells = shuffle(solve(state.lamps), randomFrom(seed));
+      assert.ok(cells.length >= 6);
+      assert.deepEqual(lightsOut.result(play(state, cells)), { over: true, won: true, score: 100 });
+    }
+  });
+
+  test('no shorter solution exists: compared with trying every list of up to 4 lamps', () => {
+    const cross = (cell) => play({ lamps: 1 << 30, presses: 0 }, [cell]).lamps ^ (1 << 30);
+    const shortest = new Map([[0, 0]]); // lamps -> presses, found by breadth-first search
+    let last = [0];
+    for (let presses = 1; presses <= 4; presses++) {
+      const next = [];
+      for (const lamps of last) {
+        for (let cell = 0; cell < 25; cell++) {
+          const after = lamps ^ cross(cell);
+          if (!shortest.has(after)) { shortest.set(after, presses); next.push(after); }
+        }
+      }
+      last = next;
+    }
+    assert.equal(shortest.size, 1 + 25 + 300 + 2300 + 12650);
+    for (const [lamps, presses] of shortest) assert.equal(solve(lamps).length, presses);
+  });
+
+  test('knows when the lamps can\'t be turned off: only one in four patterns can', () => {
+    assert.equal(solve(1), null);
+    const random = randomFrom(9);
+    const possible = Array.from({ length: 2000 }, () => solve(Math.floor(random() * 2 ** 25))).filter(Boolean).length;
+    assert.ok(possible > 430 && possible < 570, String(possible));
+  });
+
+  test('pressing twice changes nothing', () => {
+    const state = lightsOut.newGame(3);
+    assert.equal(play(state, [12, 12]).lamps, state.lamps);
   });
 });
