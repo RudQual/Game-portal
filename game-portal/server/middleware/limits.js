@@ -33,4 +33,7 @@ const loginLimits = [
 
 const signupLimit = limit({ windowMs: 60 * MINUTE, max: 20, message: 'Too many new accounts from here. Please try again in an hour.' });
 
-module.exports = { loginLimits, signupLimit };
+// Runs after the login check, so it can count players instead of addresses
+const matchLimit = limit({ windowMs: 10 * MINUTE, max: 60, key: (req) => String(req.user.id), message: 'Too many new games. Please wait a few minutes.' });
+
+module.exports = { loginLimits, signupLimit, matchLimit };

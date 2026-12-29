@@ -7,6 +7,7 @@ const userRoutes = require('./routes/userRoutes');
 const quizRoutes = require('./routes/quizRoutes');
 const attemptRoutes = require('./routes/attemptRoutes');
 const runRoutes = require('./routes/runRoutes');
+const matchRoutes = require('./routes/matchRoutes');
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.use(express.json());
 app.use('/api/users', userRoutes);             // login, signup, profile
 app.use('/api/quiz/attempts', attemptRoutes);  // playing the quiz
 app.use('/api/runs', runRoutes);               // solo games and their leaderboards
+app.use('/api/matches', matchRoutes);          // online games against another person
 app.use('/api/quiz', quizRoutes);              // managing questions (admin)
 
 app.get('/', (req, res) => {

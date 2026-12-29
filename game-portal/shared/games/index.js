@@ -23,3 +23,6 @@ export const ticTacToe3D = createLineGame({
 
 export const games = [connectFour, ticTacToe3D];
 export const findGame = (id) => games.find((game) => game.id === id);
+
+/** The board after these moves, from the start. Throws if one of them isn't possible. */
+export const stateAfter = (game, moves) => moves.reduce(game.applyMove, game.newGame());
