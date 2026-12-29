@@ -6,6 +6,7 @@ import { bots, findBot } from '@shared/bots/index.js';
 import { isWin } from '@shared/bots/minimax.js';
 import Board2D from './Board2D';
 import ErrorBoundary from './ErrorBoundary';
+import Review from './Review';
 import SoloPage from '../solo/SoloPage';
 import useBot from './useBot';
 import './games.css';
@@ -45,6 +46,8 @@ const Game = ({ game }) => {
   const [view, setView] = useState('2d');
   const [opponent, setOpponent] = useState('');  // a bot's id, or '' for a person
   const [botSeat, setBotSeat] = useState(1);     // the player the bot is: 0 begins
+  const [reviewing, setReviewing] = useState(false);
+  const [shown, setShown] = useState(null);      // the mistake to look at, instead of the end of the game
 
   const state = history[history.length - 1];
   const { over, winner } = game.result(state);
@@ -55,6 +58,7 @@ const Game = ({ game }) => {
   const said = useBot({ game, bot, state, isTurn: botTurn, onMove: playMove });
 
   const play = (x, y, z) => {
+    if (shown) return;
     const move = game.moveAt(x, y, z);
     if (botTurn || !game.legalMoves(state).includes(move)) return;
     playMove(move);
@@ -65,16 +69,23 @@ const Game = ({ game }) => {
   while (bot && back > 0 && history[back - 1].turn === botSeat) back--;
   const canUndo = back > 0 && !botTurn;
 
+  const stopReview = () => { setReviewing(false); setShown(null); };
   const restart = (seat) => {
+    stopReview();
     setBotSeat(seat);
     setHistory([game.newGame()]);
   };
 
-  const status = winner !== null ? `${game.players[winner]} wins!`
+  // While looking at a mistake: the board as it was, with the better move marked
+  const onBoard = shown ? history[shown.index - 1] : state;
+  const better = shown ? game.landingCell(onBoard, shown.better) : null;
+
+  const status = shown ? `Before move ${shown.index}`
+    : winner !== null ? `${game.players[winner]} wins!`
     : over ? "It's a draw."
       : botTurn ? `${bot.name} is thinking…`
         : `${game.players[state.turn]}'s turn`;
-  const shownPlayer = winner ?? (over ? null : state.turn);
+  const shownPlayer = shown ? shown.player : winner ?? (over ? null : state.turn);
 
   return (
     <div className="game-page">
@@ -96,7 +107,9 @@ const Game = ({ game }) => {
             </button>
           ))}
         </div>
-        <button onClick={() => setHistory(history.slice(0, back))} disabled={!canUndo}>Undo</button>
+        {over && !reviewing && <button onClick={() => setReviewing(true)}>Review</button>}
+        {shown && <button onClick={() => setShown(null)}>Back to the end</button>}
+        <button onClick={() => { stopReview(); setHistory(history.slice(0, back)); }} disabled={!canUndo}>Undo</button>
         <button onClick={() => restart(botSeat)} disabled={history.length === 1}>New game</button>
       </div>
 
@@ -113,15 +126,16 @@ const Game = ({ game }) => {
       </div>
 
       {view === '2d' ? (
-        <Board2D game={game} state={state} onPlay={play} />
+        <Board2D game={game} state={onBoard} better={better} onPlay={play} />
       ) : (
         <ErrorBoundary message="3D isn't available in this browser. The 2D view has the same game.">
           <Suspense fallback={<p className="board-3d board-loading">Loading the 3D view...</p>}>
-            <Board3D game={game} state={state} onPlay={play} />
+            <Board3D game={game} state={onBoard} better={better} onPlay={play} />
           </Suspense>
           <p className="game-help">Drag to turn the board. Scroll or pinch to zoom.</p>
         </ErrorBoundary>
       )}
+      {over && reviewing && <Review game={game} states={history} shown={shown} onShow={setShown} />}
     </div>
   );
 };

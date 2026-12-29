@@ -100,7 +100,7 @@ const Target = ({ position, size, visible, player, onPick }) => {
 };
 
 /** Draws any line game in 3D, from the same state the 2D view uses. */
-const Board3D = ({ game, state, onPlay }) => {
+const Board3D = ({ game, state, better = null, onPlay }) => {
   const [width, height, depth] = game.size;
   const legal = new Set(game.legalMoves(state));
   const winning = new Set(state.line);
@@ -158,6 +158,13 @@ const Board3D = ({ game, state, onPlay }) => {
             />
           );
         })}
+
+        {better !== null && (
+          <mesh position={place(...game.positionOf(better))} rotation={game.gravity ? [0, 0, 0] : [0.6, 0.6, 0]}>
+            <torusGeometry args={[0.3, 0.07, 12, 40]} />
+            <meshBasicMaterial color="#5fe08a" />
+          </mesh>
+        )}
 
         {targets.map((t) => (
           <Target key={t.key} position={t.position} size={t.size} visible={t.visible}

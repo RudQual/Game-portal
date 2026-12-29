@@ -1,14 +1,14 @@
 import React from 'react';
 
 /** Draws any line game as flat boards: one for Connect Four, four side by side for 4x4x4. */
-const Board2D = ({ game, state, onPlay }) => {
+const Board2D = ({ game, state, better = null, onPlay }) => {
   const [width, height, depth] = game.size;
   const legal = new Set(game.legalMoves(state));
   const winning = new Set(state.line);
 
   const label = (x, y, z, owner) => {
     const layer = depth > 1 ? `layer ${z + 1}, ` : '';
-    return `${layer}column ${x + 1}, row ${height - y}: ${owner === null ? 'empty' : game.players[owner]}`;
+    return `${layer}column ${x + 1}, row ${height - y}: ${owner !== null ? game.players[owner] : game.indexOf(x, y, z) === better ? 'the better move' : 'empty'}`;
   };
 
   return (
@@ -24,6 +24,7 @@ const Board2D = ({ game, state, onPlay }) => {
               const owner = state.board[index];
               const classes = ['cell'];
               if (owner !== null) classes.push(`player-${owner}`);
+              if (index === better) classes.push('cell-better');
               if (winning.has(index)) classes.push('cell-win');
               else if (index === state.lastCell) classes.push('cell-last');
               return (
