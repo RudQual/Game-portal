@@ -14,5 +14,6 @@ if (secret.length < MIN_SECRET_LENGTH) {
 module.exports = {
   JWT_SECRET: secret,
   PORT: process.env.PORT || 5000,
+  TRUST_PROXY: Number(process.env.TRUST_PROXY) || 0,
   MONGO_URI: process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/game-portal',
 };
