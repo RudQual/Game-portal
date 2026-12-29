@@ -64,7 +64,7 @@ const Home = () => {
               <Link to={`/games/${game.id}`} className="game-card">
                 <h2>{game.name}</h2>
                 <p>{game.description}</p>
-                <span className="game-card-note">2 players or a bot, 2D or 3D</span>
+                <span className="game-card-note">2 players, online or here, or a bot. 2D or 3D</span>
               </Link>
             </li>
           ))}

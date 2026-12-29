@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { findGame } from '@shared/games/index.js';
 import { findSoloGame } from '@shared/games/solo/index.js';
 import { bots, findBot } from '@shared/bots/index.js';
@@ -9,6 +9,7 @@ import ErrorBoundary from './ErrorBoundary';
 import Review from './Review';
 import SoloPage from '../solo/SoloPage';
 import useBot from './useBot';
+import api from '../../utils/api';
 import './games.css';
 
 // The 3D library is large, so it's downloaded only when someone opens a 3D view
@@ -29,6 +30,31 @@ const GamePage = () => {
     );
   }
   return <Game key={game.id} game={game} />; // the key gives each game its own fresh state
+};
+
+/** Starts a match on the server and opens its page. */
+const Online = ({ game }) => {
+  const [problem, setProblem] = useState('');
+  const navigate = useNavigate();
+  const here = useLocation().pathname;
+  const start = async (path) => {
+    if (!localStorage.getItem('token')) return navigate('/login', { state: { from: here } });
+    try {
+      const { data } = await api.post(`/matches${path}`, { game: game.id });
+      return navigate(`/live/${data.code}`);
+    } catch (err) {
+      if (err.response?.status === 401) return navigate('/login', { state: { from: here } });
+      return setProblem(err.response?.data?.message || 'The server didn\'t answer.');
+    }
+  };
+  return (
+    <div className="game-opponent">
+      <span>Play online</span>
+      <button onClick={() => start('')}>Invite a friend</button>
+      <button onClick={() => start('/quick')}>Find an opponent</button>
+      {problem && <p role="alert">{problem}</p>}
+    </div>
+  );
 };
 
 /** One sentence about the bot's last move. */
@@ -124,6 +150,7 @@ const Game = ({ game }) => {
         {bot && <button onClick={() => restart(1 - botSeat)}>{botSeat === 0 ? 'Let me begin' : `Let ${bot.name} begin`}</button>}
         {bot && <p>{said?.bot === bot && history.length > 1 ? thoughts(said) : `${bot.description}.`}</p>}
       </div>
+      <Online game={game} />
 
       {view === '2d' ? (
         <Board2D game={game} state={onBoard} better={better} onPlay={play} />

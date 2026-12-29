@@ -1,7 +1,7 @@
 import React from 'react';
 
 /** Draws any line game as flat boards: one for Connect Four, four side by side for 4x4x4. */
-const Board2D = ({ game, state, better = null, onPlay }) => {
+const Board2D = ({ game, state, better = null, locked = false, onPlay }) => {
   const [width, height, depth] = game.size;
   const legal = new Set(game.legalMoves(state));
   const winning = new Set(state.line);
@@ -32,7 +32,7 @@ const Board2D = ({ game, state, better = null, onPlay }) => {
                   key={index}
                   className={classes.join(' ')}
                   aria-label={label(x, y, z, owner)}
-                  disabled={!legal.has(game.moveAt(x, y, z))}
+                  disabled={locked || !legal.has(game.moveAt(x, y, z))}
                   onClick={() => onPlay(x, y, z)}
                 />
               );

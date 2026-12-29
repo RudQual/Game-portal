@@ -1,7 +1,7 @@
 // client/src/pages/login/Login.jsx
 import React, { useState } from 'react';
 import api from '../../utils/api';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import './Login.css'; // Assuming you have some CSS for styling
 
 
@@ -9,6 +9,7 @@ const Login = ({ setLoggedInUser }) => {
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [message, setMessage] = useState('');
   const navigate = useNavigate();
+  const from = useLocation().state?.from || '/'; // back to the page that asked for the login
 
   const handleChange = (e) => {
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
@@ -26,7 +27,7 @@ const Login = ({ setLoggedInUser }) => {
       setLoggedInUser(res.data.user);
 
       setMessage('Login successful!');
-      navigate('/');
+      navigate(from);
     } catch (err) {
       setMessage(err.response?.data?.message || "Can't reach the server. Check that it's running, then try again.");
     }

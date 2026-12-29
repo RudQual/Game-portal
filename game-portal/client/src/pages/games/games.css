@@ -246,6 +246,62 @@
   flex: none;
 }
 
+/* Online */
+.live-clock {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.live-clock-low {
+  color: #b42318;
+}
+
+.game-bar .live-main {
+  border-color: #1a6a8e;
+  background: #1a6a8e;
+  color: white;
+}
+
+.live-note {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #eef3f7;
+}
+
+.live-invite {
+  margin: 0 0 20px;
+}
+
+.live-invite div {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.live-invite input,
+.live-invite button {
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #b8c2cc;
+  border-radius: 6px;
+  background: white;
+  color: #1f2b38;
+  font: inherit;
+}
+
+.live-invite input {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 420px;
+}
+
+.live-invite button {
+  font-weight: 600;
+  cursor: pointer;
+}
+
 /* 3D */
 .board-3d {
   height: min(560px, 68vh);

@@ -4,7 +4,7 @@ Logic games you can play in 2D or 3D, with bots, a leaderboard that checks every
 
 ![2048 in 3D: tiles with a higher value are taller](docs/2048-3d.jpg)
 
-- **Connect Four** and **4×4×4 Tic-Tac-Toe**, against a friend or one of four bots. Afterwards, a **review** shows the moves that decided the game.
+- **Connect Four** and **4×4×4 Tic-Tac-Toe**, against a friend on the same screen, somebody **online**, or one of four bots. Afterwards, a **review** shows the moves that decided the game.
 - **2048**, **Snake**, **Cube Snake** (six directions), **Minesweeper** a **Maze** that shows how A* finds the way out, and **Lights Out** with a solver.
 - **Game of the day**: everybody gets the same game, one try, and a new one every day.
 - **Robot Coder**: write small programs that steer a robot through nine levels.
@@ -42,7 +42,7 @@ shared/games/   the rules, as pure functions with no drawing code
 shared/bots/    minimax with alpha-beta, and Monte Carlo tree search
 shared/robot/   Robot Coder: the language, the board and the levels
 client/         React + Vite. A 2D and a 3D view (Three.js) draw the same game state
-server/         Express + MongoDB: accounts, quiz, leaderboards, game of the day
+server/         Express + MongoDB: accounts, quiz, leaderboards, game of the day, online matches
 ```
 
 ### A leaderboard without made-up scores
@@ -52,6 +52,18 @@ The browser never sends a score. The server picks the seed, which decides everyt
 The game of the day works the same way. Its seed is worked out from the date and a secret, so nobody can practise tomorrow's game today, and a unique index in the database makes sure that each player has one try.
 
 It can't tell a person from a program that plays well. Minesweeper has no leaderboard, because the seed gives the mines away.
+
+### Online: the server is the referee
+
+Invite a friend with a link, or take the next person who is looking for an opponent. Anybody else with the link can watch.
+
+- **A browser only asks for a move.** The server rebuilds the board from the stored moves with the shared rules, checks whose turn it is, and decides who won.
+- **No move counts twice.** Each request says how many moves the player has seen, and the database update only works if that is still true. So two tabs can't both move, and a browser that got no answer simply sends the same move again.
+- **Live updates** come over server-sent events, one open HTTP answer per player. The first message is always the whole match, so after a lost connection there is nothing to catch up on. The page reads it with `fetch`, because `EventSource` can't send the login token.
+- **Finding an opponent** is one atomic update of one document per game: either you take the player who is waiting, or you wait there yourself. The tests let ten players arrive at once and expect five matches.
+- **90 seconds per move.** Whoever lets them run out loses, also if they closed the browser.
+
+A move reaches everybody on the same server at once. With several servers, players on another one see it within 10 seconds, when their stream looks at the database again.
 
 ### Which move lost the game?
 
