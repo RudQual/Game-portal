@@ -52,6 +52,13 @@ const Home = () => {
       <main className="home-content">
         <h1>Pick a game</h1>
         <ul className="game-list">
+          <li>
+            <Link to="/daily" className="game-card game-card-daily">
+              <h2>Game of the day</h2>
+              <p>Everybody plays the same game, with one try. Come back tomorrow for the next one.</p>
+              <span className="game-card-note">1 player, its own leaderboard, log in to play</span>
+            </Link>
+          </li>
           {games.map((game) => (
             <li key={game.id}>
               <Link to={`/games/${game.id}`} className="game-card">

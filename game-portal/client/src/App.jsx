@@ -7,6 +7,7 @@ import Home from './pages/home/Home';
 import AdminQuiz from './pages/quiz/AdminQuiz';
 import QuizPlay from './pages/quiz/QuizPlay';
 import GamePage from './pages/games/GamePage';
+import DailyPage from './pages/solo/DailyPage';
 import RobotPage from './pages/robot/RobotPage';
 
 function App() {
@@ -27,6 +28,7 @@ function App() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/admin/quiz" element={<AdminQuiz />} />
         <Route path="/quiz/play" element={<QuizPlay />} />
+        <Route path="/daily" element={<DailyPage />} />
         <Route path="/robot" element={<RobotPage />} />
         <Route path="/games/:id" element={<GamePage />} />
       </Routes>

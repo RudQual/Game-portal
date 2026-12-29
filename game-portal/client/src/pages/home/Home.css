@@ -99,6 +99,11 @@ body {
   border-color: #1f7fa8;
 }
 
+.game-card-daily {
+  border-color: #d9a400;
+  background: #fffaeb;
+}
+
 .game-card h2 {
   margin: 0 0 8px;
   font-size: 21px;

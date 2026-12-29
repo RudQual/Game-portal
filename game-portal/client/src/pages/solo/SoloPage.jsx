@@ -18,8 +18,11 @@ const SWIPE = 24; // pixels
 
 const randomSeed = () => Math.floor(Math.random() * 2 ** 32);
 
-/** Page for every game in shared/games/solo. */
-const SoloPage = ({ game }) => {
+/**
+ * Page for every game in shared/games/solo.
+ * `daily`: the game of the day, { id, seed }. There's one try, so no "New game". `children` go below the board.
+ */
+const SoloPage = ({ game, daily, onSaved, children }) => {
   const [seed, setSeed] = useState(randomSeed);
   const [state, setState] = useState(() => game.newGame(seed));
   const [view, setView] = useState('2d');
@@ -52,6 +55,7 @@ const SoloPage = ({ game }) => {
 
   /** A game that counts gets its seed from the server. Without a login or a server you just play. */
   const newGame = useCallback(async () => {
+    if (daily) return begin(daily.seed, daily.id);
     if (!game.ranked || !localStorage.getItem('token')) return begin(randomSeed());
     try {
       const { data } = await api.post('/runs', { game: game.id });
@@ -59,7 +63,7 @@ const SoloPage = ({ game }) => {
     } catch {
       return begin(randomSeed());
     }
-  }, [game, begin]);
+  }, [game, daily, begin]);
 
   useEffect(() => { newGame(); }, [newGame]);
 
@@ -74,10 +78,10 @@ const SoloPage = ({ game }) => {
       api.post(`/runs/${run.current}/finish`, { moves: moves.current })
         .then((res) => setSaved(res.data))
         .catch((err) => setSaved({ error: err.response?.data?.message || 'The server didn\'t answer' }))
-        .finally(() => setVersion((v) => v + 1));
+        .finally(() => { setVersion((v) => v + 1); onSaved?.(); });
       run.current = null;
     }
-  }, [game]);
+  }, [game, onSaved]);
 
   /** A direction was pressed. Games with a clock remember it until the next step. */
   const press = useCallback((move) => {
@@ -131,7 +135,7 @@ const SoloPage = ({ game }) => {
     <div className="game-page">
       <header className="game-top">
         <Link to="/">← All games</Link>
-        <h1>{game.name}</h1>
+        <h1>{daily ? `Game of the day: ${game.name}` : game.name}</h1>
         <p>{game.description}</p>
       </header>
 
@@ -147,14 +151,15 @@ const SoloPage = ({ game }) => {
         {game.hint && <button onClick={() => setHint(hint ? null : game.hint(state))} disabled={over}>{hint ? 'Hide' : 'Show'} {game.hintName}</button>}
         {game.flags && <button aria-pressed={flagging} onClick={() => setFlagging(!flagging)}>⚑ Flag{flagging ? 'ging' : ''}</button>}
         {game.speed && running && !over && <button onClick={() => setRunning(false)}>Pause</button>}
-        <button onClick={newGame}>New game</button>
+        {!daily && <button onClick={newGame}>New game</button>}
       </div>
 
       {hint && <p className="solo-note">{hint.text}</p>}
       {saved && (
         <p className="solo-note" role="status">
           {saved.error ? `This score wasn't saved: ${saved.error}.`
-            : `Saved: ${saved.score.toLocaleString()} points. Your best is ${saved.best.toLocaleString()}, place ${saved.rank}.`}
+            : saved.rank === null ? 'Saved: 0 points. You need at least one to get on the list.'
+              : `Saved: ${saved.score.toLocaleString()} points. ${daily ? `Place ${saved.rank} today.` : `Your best is ${saved.best.toLocaleString()}, place ${saved.rank}.`}`}
         </p>
       )}
       {game.speed && !running && !over && <p className="solo-note">Press an arrow key{game.moves.A ? ', E (up) or Q (down)' : ''} to move.</p>}
@@ -178,7 +183,8 @@ const SoloPage = ({ game }) => {
       )}
       {view === '3d' && <p className="game-help">Drag to turn the board. Scroll or pinch to zoom.</p>}
       {game.ranked && !localStorage.getItem('token') && <p className="game-help"><Link to="/login">Log in</Link> before you play to get on the leaderboard.</p>}
-      {game.ranked && <Leaderboard game={game} version={version} />}
+      {children}
+      {game.ranked && !daily && <Leaderboard game={game} version={version} />}
     </div>
   );
 };

@@ -148,3 +148,32 @@ button.solo-cell {
   color: #55636f;
   font-size: 14px;
 }
+
+.daily {
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid #b8c2cc;
+  border-radius: 10px;
+  background: white;
+}
+
+.daily h2 {
+  margin: 0 0 6px;
+}
+
+.daily p {
+  margin: 0 0 12px;
+}
+
+.daily button {
+  min-height: 44px;
+  margin-bottom: 12px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 8px;
+  background: #1a6a8e;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

@@ -11,11 +11,13 @@ const app = require('../app');
 const GameRun = require('../models/GameRun');
 const User = require('../models/User');
 const { findSoloGame } = require('../services/replay');
+const { dayOf, gameOf, seedOf, streakOf } = require('../services/daily');
 
 let mongo;
 before(async () => {
   mongo = await MongoMemoryServer.create();
   await mongoose.connect(mongo.getUri());
+  await GameRun.init(); // waits for the indexes: one of them is a rule
 });
 after(async () => {
   await mongoose.disconnect();
@@ -30,7 +32,8 @@ const newPlayer = async (username) => {
   return {
     start: async (game = '2048') => (await post('', { game })).body,
     finish: (run, moves) => post(`/${run.id}/finish`, { moves }),
-    post
+    post,
+    mine: async () => (await request(app).get('/api/runs/daily/mine').set('Authorization', auth)).body
   };
 };
 
@@ -123,4 +126,45 @@ test('the leaderboard has the best game of each player, and no email addresses',
   const { body } = await request(app).get('/api/runs/top/snake');
   assert.deepEqual(body.map((row) => [row.username, row.score]), [['ann', 300], ['cat', 300], ['bob', 200]]);
   assert.ok(!JSON.stringify(body).includes('@'));
+});
+
+test('the game of the day is the same for everybody, and each player has one try', async () => {
+  const [ann, bob] = [await newPlayer('ann'), await newPlayer('bob')];
+  const tries = await Promise.all([ann.post('/daily'), ann.post('/daily'), ann.post('/daily')]);
+  assert.deepEqual(tries.map((t) => t.status).sort(), [201, 409, 409]);
+  const first = tries.find((t) => t.status === 201).body;
+  const second = (await bob.post('/daily')).body;
+  assert.deepEqual([first.seed, first.game], [second.seed, second.game]);
+  assert.equal((await request(app).post('/api/runs/daily')).status, 401);
+
+  const { moves, score } = playToEnd(first.game, first.seed);
+  await startedLongAgo(first);
+  // Ann's better score from another day doesn't count here
+  await GameRun.create({ user: await User.findOne({ username: 'ann' }), game: first.game, seed: 1, status: 'finished', score: score + 100, moves: 9, finishedAt: new Date() });
+  assert.deepEqual((await ann.finish(first, moves)).body, { score, best: score, rank: score ? 1 : null });
+
+  const { body } = await request(app).get('/api/runs/daily');
+  assert.equal(body.game, first.game);
+  assert.equal(body.seed, undefined, 'the seed is only for players who started');
+  assert.deepEqual(body.top.map((row) => row.username), score ? ['ann'] : []);
+  assert.deepEqual(await ann.mine(), { today: { status: 'finished', score }, streak: 1 });
+  assert.deepEqual(await bob.mine(), { today: { status: 'active' }, streak: 0 });
+  assert.equal((await ann.start(first.game)).seed === first.seed, false, 'normal games go on as before');
+});
+
+test('every day has another seed, and the games take turns', () => {
+  const days = Array.from({ length: 30 }, (_, i) => dayOf(new Date(Date.UTC(2026, 11, 20 + i))));
+  assert.equal(new Set(days.map(seedOf)).size, 30);
+  assert.deepEqual([...new Set(days.map(gameOf))].sort(), ['2048', 'snake', 'snake-cube']);
+  days.slice(1).forEach((day, i) => assert.notEqual(gameOf(day), gameOf(days[i])));
+  for (const day of days) assert.ok(findSoloGame(gameOf(day)).ranked);
+});
+
+test('a streak counts days in a row, and today may still be missing', () => {
+  const today = '2027-01-02';
+  assert.equal(streakOf([], today), 0);
+  assert.equal(streakOf(['2027-01-02'], today), 1);
+  assert.equal(streakOf(['2026-12-31', '2027-01-01'], today), 2);
+  assert.equal(streakOf(['2026-12-30', '2026-12-31', '2027-01-02'], today), 1);
+  assert.equal(streakOf(['2026-12-31'], today), 0);
 });
