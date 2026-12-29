@@ -4,8 +4,9 @@ Logic games you can play in 2D or 3D, with bots, a leaderboard that checks every
 
 ![2048 in 3D: tiles with a higher value are taller](docs/2048-3d.jpg)
 
-- **Connect Four** and **4×4×4 Tic-Tac-Toe**, against a friend or one of four bots.
-- **2048**, **Snake**, **Cube Snake** (six directions), **Minesweeper** and a **Maze** that shows how A* finds the way out.
+- **Connect Four** and **4×4×4 Tic-Tac-Toe**, against a friend or one of four bots. Afterwards, a **review** shows the moves that decided the game.
+- **2048**, **Snake**, **Cube Snake** (six directions), **Minesweeper** a **Maze** that shows how A* finds the way out, and **Lights Out** with a solver.
+- **Game of the day**: everybody gets the same game, one try, and a new one every day.
 - **Robot Coder**: write small programs that steer a robot through nine levels.
 - Every game has a 2D and a 3D view. Switch in the middle of a game.
 - **Code Quiz** with a timer, hints, a streak bonus and a daily points limit. The answers never reach the browser.
@@ -41,14 +42,29 @@ shared/games/   the rules, as pure functions with no drawing code
 shared/bots/    minimax with alpha-beta, and Monte Carlo tree search
 shared/robot/   Robot Coder: the language, the board and the levels
 client/         React + Vite. A 2D and a 3D view (Three.js) draw the same game state
-server/         Express + MongoDB: accounts, quiz, leaderboards
+server/         Express + MongoDB: accounts, quiz, leaderboards, game of the day
 ```
 
 ### A leaderboard without made-up scores
 
 The browser never sends a score. The server picks the seed, which decides everything random in the game. At the end the browser sends its moves, for example `LLURD`. The server plays them again with the same rules and works out the score itself. It also refuses games that were played faster than possible.
 
+The game of the day works the same way. Its seed is worked out from the date and a secret, so nobody can practise tomorrow's game today, and a unique index in the database makes sure that each player has one try.
+
 It can't tell a person from a program that plays well. Minesweeper has no leaderboard, because the seed gives the mines away.
+
+### Which move lost the game?
+
+The review looks at every position twice with the minimax bot: before a move and after it. It only reports what it can prove within 8 moves:
+
+- a sure win was there, and the move didn't lead to one
+- the move gave the other player a sure win, and another move wouldn't have
+
+![The review shows the board before the mistake, with the better move marked](docs/review.jpg)
+
+### Lights Out is a system of equations
+
+Pressing a lamp twice does nothing, and the order doesn't matter. So each of the 25 lamps is pressed or not, and each lamp gives one equation in which 1 + 1 = 0. Gaussian elimination solves them. Two unknowns stay free, so there are four solutions, and the hint shows the shortest. The tests compare it with a search through every list of up to four lamps.
 
 ### Which bot is better?
 
